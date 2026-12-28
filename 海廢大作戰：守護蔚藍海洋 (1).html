@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>海廢大作戰：守護蔚藍海洋</title>
+<style>
+  /* 基礎重設與無外部相依樣式 */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100%;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 35%, #0d9488 70%, #fde68a 100%);
+    color: #1e293b;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .hidden { display: none !important; }
+  .app-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 14px 28px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 頂部標題列 */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .brand-icon { font-size: 32px; line-height: 1; }
+  .brand h1 { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
+  .brand p { font-size: 12px; color: #e0f2fe; font-weight: 600; }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.92);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f766e;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 9px 15px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.22); }
+  .btn-white { background: #fff; color: #1e293b; }
+  .btn-sky { background: #0284c7; color: #fff; }
+  .btn-teal { background: #0d9488; color: #fff; }
+  .btn-amber { background: #f59e0b; color: #451a03; }
+  .btn-rose { background: #e11d48; color: #fff; }
+  .btn-slate { background: #475569; color: #fff; }
+  .btn-emerald { background: #10b981; color: #fff; }
+  .btn-indigo { background: #4f46e5; color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+
+  /* 卡片面板 */
+  .panel {
+    background: rgba(255,255,255,0.94);
+    border: 4px solid rgba(255,255,255,0.75);
+    border-radius: 26px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed #cbd5e1;
+  }
+  .panel-title { font-size: 20px; font-weight: 900; color: #0c4a6e; display: flex; align-items: center; gap: 8px; }
+  .panel-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* 主選單 */
+  .lobby-hero { text-align: center; margin-bottom: 20px; }
+  .lobby-badge {
+    display: inline-block;
+    background: #ccfbf1;
+    color: #115e59;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .lobby-hero h2 { font-size: 28px; font-weight: 900; color: #0c4a6e; margin-bottom: 6px; }
+  .lobby-hero p { font-size: 14px; color: #475569; }
+  .grid-lobby {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .mode-card {
+    background: #f8fafc;
+    border: 3px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 18px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+  }
+  .mode-card:hover { transform: translateY(-3px); }
+  .mode-card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .mc-1 { background: linear-gradient(135deg, #f0f9ff, #cffafe); border-color: #38bdf8; }
+  .mc-2 { background: linear-gradient(135deg, #f0fdfa, #d1fae5); border-color: #2dd4bf; }
+  .mc-3 { background: linear-gradient(135deg, #fffbeb, #ffedd5); border-color: #fbbf24; }
+  .mc-4 { background: linear-gradient(135deg, #eef2ff, #f3e8ff); border-color: #818cf8; }
+  .mc-5 { background: linear-gradient(135deg, #fff1f2, #fce7f3); border-color: #fb7185; }
+  .mc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .mc-emoji { font-size: 38px; }
+  .mc-hi { background: rgba(15,23,42,0.8); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+  .mode-card h3 { font-size: 18px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+  .mode-card p { font-size: 13px; color: #475569; line-height: 1.5; }
+  .mc-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; color: #0369a1; }
+
+  /* HUD 列 */
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .stat-chip {
+    background: #e0f2fe;
+    color: #0c4a6e;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-chip.amber { background: #fef3c7; color: #92400e; }
+  .stat-chip.rose { background: #ffe4e6; color: #9f1239; }
+  .stat-chip.emerald { background: #d1fae5; color: #065f46; }
+  .stat-chip.indigo { background: #e0e7ff; color: #3730a3; }
+
+  /* 遊戲 1：海廢輸送帶 */
+  .feedback-box {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 14px;
+    transition: background 0.15s;
+  }
+  .feedback-box.ok { background: #d1fae5; color: #065f46; border: 2px solid #34d399; }
+  .feedback-box.err { background: #ffe4e6; color: #9f1239; border: 2px solid #fb7185; }
+  @keyframes conveyorMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 56px 0; }
+  }
+  .conveyor {
+    background: repeating-linear-gradient(-45deg, #d6c7a1, #d6c7a1 20px, #c4b287 20px, #c4b287 40px);
+    background-size: 56px 56px;
+    animation: conveyorMove 2s linear infinite;
+    border: 4px solid rgba(120, 53, 15, 0.3);
+    border-radius: 20px;
+    padding: 26px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .item-card {
+    background: #fff;
+    border: 4px solid #38bdf8;
+    border-radius: 24px;
+    padding: 18px 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+    cursor: grab;
+    min-width: 210px;
+  }
+  .item-emoji { font-size: 62px; line-height: 1.1; margin-bottom: 6px; }
+  .item-name { font-size: 20px; font-weight: 900; color: #0f172a; text-align: center; }
+  .bins-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 680px) {
+    .bins-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .bin-btn {
+    border-radius: 18px;
+    padding: 14px 10px;
+    flex-direction: column;
+    text-align: center;
+    gap: 4px;
+  }
+  .bin-btn .be { font-size: 30px; }
+  .bin-btn .bt { font-size: 14px; font-weight: 900; }
+  .bin-btn .bs { font-size: 11px; opacity: 0.9; font-weight: 600; }
+
+  /* 遊戲 2 與 4：Canvas 畫布 */
+  .canvas-box {
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 4px solid rgba(12, 74, 110, 0.35);
+    background: #0c4a6e;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    touch-action: none;
+  }
+  #g2-canvas { height: 410px; cursor: ns-resize; }
+  #g4-canvas { height: 370px; background: #fde68a; }
+  @media (max-width: 600px) {
+    #g2-canvas { height: 360px; }
+    #g4-canvas { height: 300px; }
+  }
+  .helper-note {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .touch-pad-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .touch-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .touch-row { display: flex; gap: 4px; }
+  .pad-btn {
+    width: 44px; height: 38px;
+    border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 900; color: #fff;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+  }
+  .pad-p1 { background: #2563eb; }
+  .pad-p2 { background: #e11d48; }
+
+  /* 遊戲 3 & 5：問答區 */
+  .quiz-wrap { max-width: 720px; width: 100%; margin: 0 auto; }
+  .progress-bar {
+    width: 100%; height: 12px;
+    background: #e2e8f0; border-radius: 999px;
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #10b981, #f59e0b, #e11d48);
+    transition: width 0.1s linear;
+  }
+  .q-card {
+    background: linear-gradient(180deg, #ffffff, #f0f9ff);
+    border: 2px solid #bae6fd;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .q-emoji { font-size: 56px; margin-bottom: 8px; }
+  .q-title { font-size: 21px; font-weight: 900; color: #0f172a; line-height: 1.45; }
+  .opts-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 560px) { .opts-grid-3 { grid-template-columns: 1fr; } }
+  .opts-grid-1 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+  .opt-choice {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+    font-family: inherit;
+  }
+  .opt-choice:hover { background: #f0f9ff; border-color: #38bdf8; }
+  .opt-choice.correct { background: #10b981; border-color: #059669; color: #fff; }
+  .opt-choice.wrong { background: #e11d48; border-color: #be123c; color: #fff; }
+  .exp-box {
+    background: #f0f9ff;
+    border: 2px solid #7dd3fc;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+
+  /* 彈窗 Modal（共用結算、密碼輸入、後台統計看板） */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-box {
+    background: #fff;
+    border: 4px solid #38bdf8;
+    border-radius: 26px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-box.wide { max-width: 780px; text-align: left; }
+  .pw-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 20px;
+    letter-spacing: 6px;
+    text-align: center;
+    border: 3px solid #cbd5e1;
+    border-radius: 14px;
+    outline: none;
+    margin: 12px 0;
+    font-family: inherit;
+  }
+  .pw-input:focus { border-color: #0284c7; }
+  .pw-error { color: #e11d48; font-size: 13px; font-weight: 800; min-height: 20px; margin-bottom: 8px; }
+
+  /* 後台看板統計卡片與長條圖 */
+  .admin-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0;
+  }
+  .admin-kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 16px; padding: 14px; text-align: center;
+  }
+  .kpi-label { font-size: 12px; font-weight: 800; color: #0369a1; margin-bottom: 4px; }
+  .kpi-val { font-size: 28px; font-weight: 900; color: #0c4a6e; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+  .bar-name { width: 155px; flex-shrink: 0; color: #334155; }
+  .bar-track { flex: 1; height: 20px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #0d9488); border-radius: 999px; transition: width 0.3s ease; }
+  .bar-count { width: 42px; text-align: right; color: #0f172a; }
+  .log-table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 12px; }
+  table.log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.log-table th, table.log-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  table.log-table th { background: #f1f5f9; font-weight: 900; color: #334155; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .toast.show { opacity: 1; }
+  footer { text-align: center; padding-top: 12px; font-size: 12px; font-weight: 700; color: rgba(69,26,3,0.75); }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <!-- 頂部導覽列 -->
+  <header>
+    <div class="brand" onclick="goHome()">
+      <span class="brand-icon">🌊</span>
+      <div>
+        <h1>海廢大作戰：守護蔚藍海洋</h1>
+        <p>5 合 1 環保教育網頁遊戲大廳</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="pill">🏆 總積分 <span id="global-total-score">0</span></span>
+      <button class="btn btn-amber btn-sm" onclick="openAdminPasswordModal()">📊 後台統計看板</button>
+      <button id="mute-btn" class="btn btn-white btn-sm" onclick="toggleMute()">🔊 音效</button>
+      <button id="home-btn" class="btn btn-teal btn-sm hidden" onclick="goHome()">🏠 返回主選單</button>
+    </div>
+  </header>
+
+  <!-- 主選單 -->
+  <section id="view-lobby" class="panel">
+    <div class="lobby-hero">
+      <div class="lobby-badge">♻️ 邊玩邊學・減塑 5R 行動</div>
+      <h2>選擇你的護海任務！</h2>
+      <p>第 1、3、5 關各配備 50 題嚴格不重複題庫，所有紀錄與最高分皆自動保存。</p>
+    </div>
+    <div class="grid-lobby">
+      <div class="mode-card mc-1" onclick="startGame(1)">
+        <div>
+          <div class="mc-top"><span class="mc-emoji">🗑️</span><span class="mc-hi">最高: <span id="hi-1">0</span></span></div>
+          <h3>1. 海廢分類遊戲</h3>
+          <p>海岸輸送帶 60 秒挑戰！將 50 種不同海廢精準分類至對應回收桶， жи活體生物請放回大海。</p>
+        </div>
+        <div class="mc-foot"><span>未出：<span id="rem-lobby-1">50</span>/50</span><span>開始挑戰 →</span></div>
+      </div>
+
+      <div class="mode-card mc-2" onclick="startGame(2)">
+        <div>
+          <div class="mc-top"><span class="mc-emoji">🐢</span><span class="mc-hi">最高: <span id="hi-2">0</span></span></div>
+          <h3>2. 幫海龜閃避垃圾</h3>
+          <p>90 秒深海生存！綠蠵龜固定於左側軌道，只能柔和上下移動，吃掉發光水母、閃避塑膠袋與漁網。</p>
+        </div>
+        <div class="mc-foot"><span>90 秒挑戰</span><span>開始挑戰 →</span></div>
+      </div>
+
+      <div class="mode-card mc-3" onclick="startGame(3)">
+        <div>
+          <div class="mc-top"><span class="mc-emoji">🏠</span><span class="mc-hi">最高: <span id="hi-3">0</span></span></div>
+          <h3>3. 居家減塑分類快答</h3>
+          <p>50 題日常易混淆垃圾快問快答（油膩紙盒、保麗龍、電子發票…），答後立即解析。</p>
+        </div>
+        <div class="mc-foot"><span>未出：<span id="rem-lobby-3">50</span>/50</span><span>開始挑戰 →</span></div>
+      </div>
+
+      <div class="mode-card mc-4" onclick="startGame(4)">
+        <div>
+          <div class="mc-top"><span class="mc-emoji">⚔️</span><span class="mc-hi">最高: <span id="hi-4">0</span></span></div>
+          <h3>4. 多人比賽・撿垃圾</h3>
+          <p>單機雙人 60 秒競速！P1（WASD）vs P2（方向鍵），比誰在沙灘撿到的海廢分數最高。</p>
+        </div>
+        <div class="mc-foot"><span>支援觸控按鍵</span><span>開始對戰 →</span></div>
+      </div>
+
+      <div class="mode-card mc-5" onclick="startGame(5)">
+        <div>
+          <div class="mc-top"><span class="mc-emoji">🎓</span><span class="mc-hi">最高: <span id="hi-5">0</span></span></div>
+          <h3>5. 海廢知識王純選擇題</h3>
+          <p>50 題不重複題庫，涵蓋微塑膠、生物累積、ICC 國際淨灘等知識，選項每次隨機洗牌。</p>
+        </div>
+        <div class="mc-foot"><span>未出：<span id="rem-lobby-5">50</span>/50</span><span>開始測驗 →</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 遊戲 1：海廢分類遊戲 -->
+  <section id="view-game1" class="panel hidden">
+    <div class="panel-header">
+      <div class="panel-title">🗑️ 第 1 關：海廢分類遊戲</div>
+      <div class="panel-nav">
+        <button class="btn btn-slate btn-sm" onclick="resetDeck(1)">🔄 重置題庫紀錄</button>
+        <button class="btn btn-sky btn-sm" onclick="startGame(1)">🔁 重新開始</button>
+        <button class="btn btn-amber btn-sm" onclick="goHome()">🏠 返回主選單</button>
+      </div>
+    </div>
+    <div class="hud-bar">
+      <div class="hud-group">
+        <span class="stat-chip">分數：<span id="g1-score">0</span></span>
+        <span class="stat-chip amber">連擊：<span id="g1-combo">0</span>x</span>
+        <span class="stat-chip emerald">未出題庫：<span id="g1-rem">50 / 50</span></span>
+      </div>
+      <span class="stat-chip rose">⏱️ <span id="g1-timer">60</span>s</span>
+    </div>
+    <div id="g1-feedback" class="feedback-box">點擊下方對應分類桶，或將海廢拖曳進去！</div>
+    <div class="conveyor">
+      <div id="g1-item-card" class="item-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','g1')">
+        <span id="g1-emoji" class="item-emoji">🧴</span>
+        <span id="g1-name" class="item-name">寶特瓶</span>
+      </div>
+    </div>
+    <div class="bins-grid">
+      <button class="btn btn-sky bin-btn" onclick="g1Classify('recycle')" ondragover="event.preventDefault()" ondrop="g1Drop(event,'recycle')">
+        <span class="be">♻️</span><span class="bt">可回收塑膠/金屬</span><span class="bs">寶特瓶、鋁罐、玻璃</span>
+      </button>
+      <button class="btn btn-amber bin-btn" onclick="g1Classify('gear')" ondragover="event.preventDefault()" ondrop="g1Drop(event,'gear')">
+        <span class="be">🕸️</span><span class="bt">危險/大型漁具</span><span class="bs">漁網、浮球、魚鉤</span>
+      </button>
+      <button class="btn btn-slate bin-btn" onclick="g1Classify('trash')" ondragover="event.preventDefault()" ondrop="g1Drop(event,'trash')">
+        <span class="be">🗑️</span><span class="bt">一般海廢/不可回收</span><span class="bs">保麗龍、菸蒂、打火機</span>
+      </button>
+      <button class="btn btn-emerald bin-btn" onclick="g1Classify('nature')" ondragover="event.preventDefault()" ondrop="g1Drop(event,'nature')">
+        <span class="be">🌊</span><span class="bt">放回大海</span><span class="bs">寄居蟹、貝殼、海藻</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 遊戲 2：幫海龜閃避垃圾（90 秒・固定 X 軸・低靈敏度） -->
+  <section id="view-game2" class="panel hidden">
+    <div class="panel-header">
+      <div class="panel-title">🐢 第 2 關：幫海龜閃避垃圾（90 秒）</div>
+      <div class="panel-nav">
+        <button class="btn btn-sky btn-sm" onclick="startGame(2)">🔁 重新開始</button>
+        <button class="btn btn-amber btn-sm" onclick="goHome()">🏠 返回主選單</button>
+      </div>
+    </div>
+    <div class="hud-bar">
+      <div class="hud-group">
+        <span class="stat-chip">分數：<span id="g2-score">0</span></span>
+        <span class="stat-chip rose">生命：<span id="g2-lives">❤️❤️❤️</span></span>
+      </div>
+      <span class="stat-chip emerald">⏱️ <span id="g2-timer">90</span>s</span>
+    </div>
+    <div id="g2-badge" class="feedback-box" style="margin-bottom:10px;">
+      海龜固定在左側垂直軌道，只能「上下移動」・吃發光真水母補血，躲塑膠袋與漁網！
+    </div>
+    <div class="canvas-box">
+      <canvas id="g2-canvas"></canvas>
+    </div>
+    <p class="helper-note">
+      操作說明：海龜已鎖定於固定垂直線上（<strong>不可左右或往後移動</strong>），並已調降移動靈敏度以方便穩定閃避。<br>
+      可使用鍵盤 <strong>W / S</strong> 或 <strong>↑ / ↓</strong>，或在畫布上<strong>上下拖曳滑鼠／手指</strong>柔和移動。
+    </p>
+  </section>
+
+  <!-- 遊戲 3：居家減塑分類快答 -->
+  <section id="view-game3" class="panel hidden">
+    <div class="panel-header">
+      <div class="panel-title">🏠 第 3 關：居家減塑分類快答</div>
+      <div class="panel-nav">
+        <button class="btn btn-slate btn-sm" onclick="resetDeck(3)">🔄 重置題庫紀錄</button>
+        <button class="btn btn-sky btn-sm" onclick="startGame(3)">🔁 重新開始</button>
+        <button class="btn btn-amber btn-sm" onclick="goHome()">🏠 返回主選單</button>
+      </div>
+    </div>
+    <div class="quiz-wrap">
+      <div class="hud-bar">
+        <div class="hud-group">
+          <span class="stat-chip amber">本局第 <span id="g3-qnum">1</span> / 10 題</span>
+          <span class="stat-chip emerald">未出題庫：<span id="g3-rem">50 / 50</span></span>
+        </div>
+        <span class="stat-chip">分數：<span id="g3-score">0</span></span>
+      </div>
+      <div class="progress-bar"><div id="g3-timebar" class="progress-fill"></div></div>
+      <div class="q-card">
+        <div id="g3-emoji" class="q-emoji">🍱</div>
+        <div id="g3-title" class="q-title">題目載入中…</div>
+        <p style="font-size:13px;color:#64748b;margin-top:6px;">請問這項日常垃圾應該丟哪一類？</p>
+      </div>
+      <div class="opts-grid-3">
+        <button class="btn btn-sky" style="padding:16px;flex-direction:column;" onclick="g3Answer('recycle')"><span>♻️</span><span>資源回收</span></button>
+        <button class="btn btn-slate" style="padding:16px;flex-direction:column;" onclick="g3Answer('trash')"><span>🗑️</span><span>一般垃圾</span></button>
+        <button class="btn btn-emerald" style="padding:16px;flex-direction:column;" onclick="g3Answer('special')"><span>🔋</span><span>特殊/廚餘回收</span></button>
+      </div>
+      <div id="g3-exp" class="exp-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- 遊戲 4：雙人比賽・撿垃圾 -->
+  <section id="view-game4" class="panel hidden">
+    <div class="panel-header">
+      <div class="panel-title">⚔️ 第 4 關：雙人比賽・撿垃圾</div>
+      <div class="panel-nav">
+        <button class="btn btn-sky btn-sm" onclick="startGame(4)">🔁 重新開始</button>
+        <button class="btn btn-amber btn-sm" onclick="goHome()">🏠 返回主選單</button>
+      </div>
+    </div>
+    <div class="hud-bar">
+      <span class="stat-chip indigo">🔵 P1 (WASD)：<span id="g4-p1">0</span></span>
+      <span class="stat-chip amber">⏱️ <span id="g4-timer">60</span>s</span>
+      <span class="stat-chip rose">🔴 P2 (方向鍵)：<span id="g4-p2">0</span></span>
+    </div>
+    <div class="canvas-box">
+      <canvas id="g4-canvas"></canvas>
+    </div>
+    <p class="helper-note">🧴 寶特瓶 +10 ｜ 🥫 鋁罐 +15 ｜ 📦 保麗龍 +10 ｜ 🕸️ 幽靈漁網 +40（撿取微減速）｜ 🟡 金色浮球 +50</p>
+    <div class="touch-pad-wrap">
+      <div class="touch-pad">
+        <span style="font-size:12px;font-weight:800;color:#1d4ed8;">P1 觸控</span>
+        <button class="pad-btn pad-p1" onpointerdown="g4TouchSet('p1','u',true)" onpointerup="g4TouchSet('p1','u',false)" onpointerleave="g4TouchSet('p1','u',false)">▲</button>
+        <div class="touch-row">
+          <button class="pad-btn pad-p1" onpointerdown="g4TouchSet('p1','l',true)" onpointerup="g4TouchSet('p1','l',false)" onpointerleave="g4TouchSet('p1','l',false)">◀</button>
+          <button class="pad-btn pad-p1" onpointerdown="g4TouchSet('p1','d',true)" onpointerup="g4TouchSet('p1','d',false)" onpointerleave="g4TouchSet('p1','d',false)">▼</button>
+          <button class="pad-btn pad-p1" onpointerdown="g4TouchSet('p1','r',true)" onpointerup="g4TouchSet('p1','r',false)" onpointerleave="g4TouchSet('p1','r',false)">▶</button>
+        </div>
+      </div>
+      <div class="touch-pad">
+        <span style="font-size:12px;font-weight:800;color:#be123c;">P2 觸控</span>
+        <button class="pad-btn pad-p2" onpointerdown="g4TouchSet('p2','u',true)" onpointerup="g4TouchSet('p2','u',false)" onpointerleave="g4TouchSet('p2','u',false)">▲</button>
+        <div class="touch-row">
+          <button class="pad-btn pad-p2" onpointerdown="g4TouchSet('p2','l',true)" onpointerup="g4TouchSet('p2','l',false)" onpointerleave="g4TouchSet('p2','l',false)">◀</button>
+          <button class="pad-btn pad-p2" onpointerdown="g4TouchSet('p2','d',true)" onpointerup="g4TouchSet('p2','d',false)" onpointerleave="g4TouchSet('p2','d',false)">▼</button>
+          <button class="pad-btn pad-p2" onpointerdown="g4TouchSet('p2','r',true)" onpointerup="g4TouchSet('p2','r',false)" onpointerleave="g4TouchSet('p2','r',false)">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 遊戲 5：海廢知識王純選擇題 -->
+  <section id="view-game5" class="panel hidden">
+    <div class="panel-header">
+      <div class="panel-title">🎓 第 5 關：海廢知識王純選擇題</div>
+      <div class="panel-nav">
+        <button class="btn btn-slate btn-sm" onclick="resetDeck(5)">🔄 重置題庫紀錄</button>
+        <button class="btn btn-sky btn-sm" onclick="startGame(5)">🔁 重新開始</button>
+        <button class="btn btn-amber btn-sm" onclick="goHome()">🏠 返回主選單</button>
+      </div>
+    </div>
+    <div class="quiz-wrap">
+      <div class="hud-bar">
+        <div class="hud-group">
+          <span class="stat-chip rose">本局第 <span id="g5-qnum">1</span> / 10 題</span>
+          <span class="stat-chip emerald">未出題庫：<span id="g5-rem">50 / 50</span></span>
+        </div>
+        <span class="stat-chip">答對：<span id="g5-correct">0</span> 題</span>
+      </div>
+      <div class="q-card" style="text-align:left;">
+        <div id="g5-q" class="q-title">題目載入中…</div>
+      </div>
+      <div id="g5-opts" class="opts-grid-1"></div>
+      <div id="g5-exp-box" class="exp-box hidden">
+        <div id="g5-res-title" style="font-weight:900;font-size:16px;margin-bottom:4px;"></div>
+        <div id="g5-exp-text"></div>
+      </div>
+      <button id="g5-next-btn" class="btn btn-rose hidden" style="width:100%;padding:13px;" onclick="g5Next()">下一題 →</button>
+    </div>
+  </section>
+
+  <footer>海廢大作戰：守護蔚藍海洋・減塑 5R：拒絕、減量、重複使用、修復、回收 ♻️</footer>
+</div>
+
+<!-- 結算視窗 -->
+<div id="result-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div id="res-emoji" style="font-size:58px;margin-bottom:6px;">🎉</div>
+    <h2 id="res-title" style="font-size:24px;font-weight:900;color:#0c4a6e;margin-bottom:6px;">挑戰完成！</h2>
+    <p id="res-sub" style="font-size:14px;color:#475569;margin-bottom:16px;line-height:1.5;"></p>
+    <div style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:16px;padding:14px;margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:800;color:#0369a1;">本次獲得積分</div>
+      <div id="res-score" style="font-size:38px;font-weight:900;color:#0284c7;">0</div>
+      <div id="res-new" class="hidden" style="display:inline-block;margin-top:4px;background:#f59e0b;color:#451a03;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;">🌟 刷新最高紀錄！</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-sky" style="flex:1;" onclick="replayCurrent()">🔁 再玩一次</button>
+      <button class="btn btn-amber" style="flex:1;" onclick="closeResultAndHome()">🏠 返回主選單</button>
+    </div>
+  </div>
+</div>
+
+<!-- 後台密碼輸入彈窗 -->
+<div id="pw-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="font-size:48px;margin-bottom:6px;">🔒</div>
+    <h2 style="font-size:22px;font-weight:900;color:#0c4a6e;">後台管理驗證</h2>
+    <p style="font-size:13px;color:#64748b;margin-top:4px;">請輸入固定管理密碼以開啟統計看板</p>
+    <input id="pw-input" type="password" class="pw-input" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter') submitAdminPassword()">
+    <div id="pw-error" class="pw-error"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-slate" style="flex:1;" onclick="closeModal('pw-modal')">取消</button>
+      <button class="btn btn-sky" style="flex:1;" onclick="submitAdminPassword()">確認進入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 後台統計看板 -->
+<div id="admin-modal" class="modal-backdrop hidden">
+  <div class="modal-box wide">
+    <div class="admin-top">
+      <div>
+        <h2 style="font-size:22px;font-weight:900;color:#0c4a6e;">📊 後台統計看板</h2>
+        <div id="admin-sync-info" style="font-size:12px;font-weight:700;color:#64748b;margin-top:2px;">
+          來源：載入中… ｜ 最後更新時間：--:--:--
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-teal btn-sm" onclick="refreshAdminStats(true)">🔄 重新整理</button>
+        <button class="btn btn-slate btn-sm" onclick="closeModal('admin-modal')">✖ 關閉</button>
+      </div>
+    </div>
+
+    <div class="admin-kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">總遊玩人次</div>
+        <div id="adm-total-plays" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">獨立匿名玩家數</div>
+        <div id="adm-unique-players" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">累積總積分</div>
+        <div id="adm-total-score" class="kpi-val">0</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:10px;">各模式遊玩次數分佈</h3>
+    <div id="admin-bars" style="margin-bottom:18px;"></div>
+
+    <h3 style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:8px;">最近 20 筆遊玩紀錄</h3>
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr><th>時間</th><th>玩家 ID</th><th>關卡模式</th><th>獲得分數</th></tr>
+        </thead>
+        <tbody id="admin-logs-body">
+          <tr><td colspan="4" style="text-align:center;color:#64748b;">尚無遊玩紀錄</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 浮動提示 -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+// 固定後台管理密碼（寫死於程式碼，介面完全不提供修改功能）
+// ============================================================
+const ADMIN_PASSWORD = "0000";
+
+const MODE_NAMES = {
+  1: "1. 海廢分類遊戲",
+  2: "2. 幫海龜閃避垃圾",
+  3: "3. 居家減塑快答",
+  4: "4. 雙人比賽・撿垃圾",
+  5: "5. 海廢知識王選擇題"
+};
+
+const STORAGE_GAME = "ocean_defense_state_v3";
+const STORAGE_ANALYTICS = "ocean_defense_analytics_v3";
+const STORAGE_PLAYER_ID = "ocean_defense_pid_v3";
+
+// ============================================================
+// 50 題嚴格不重複題庫（第 1、3、5 關各 50 題）
+// ============================================================
+const M1_ITEMS = [
+  {id:"m1_01",n:"透明寶特瓶",e:"🧴",c:"recycle",t:"寶特瓶屬可回收塑膠"},
+  {id:"m1_02",n:"鋁製易開罐",e:"🥫",c:"recycle",t:"金屬鋁罐可熔煉再利用"},
+  {id:"m1_03",n:"綠色玻璃酒瓶",e:"🍾",c:"recycle",t:"玻璃瓶屬資源回收"},
+  {id:"m1_04",n:"牛奶塑膠罐",e:"🥛",c:"recycle",t:"HDPE 瓶罐可回收"},
+  {id:"m1_05",n:"鐵製罐頭盒",e:"🥫",c:"recycle",t:"洗淨鐵罐屬金屬回收"},
+  {id:"m1_06",n:"完整塑膠水桶",e:"🪣",c:"recycle",t:"PP 塑膠容器可回收"},
+  {id:"m1_07",n:"洗髮精空瓶",e:"🧴",c:"recycle",t:"洗淨後屬塑膠回收"},
+  {id:"m1_08",n:"廢棄汽水鐵罐",e:"🥤",c:"recycle",t:"金屬飲料罐可回收"},
+  {id:"m1_09",n:"乾淨玻璃醬料罐",e:"🫙",c:"recycle",t:"玻璃罐洗淨可回收"},
+  {id:"m1_10",n:"壓扁塑膠飲料杯",e:"🥤",c:"recycle",t:"乾淨塑膠杯可回收"},
+  {id:"m1_11",n:"不鏽鋼舊水壺",e:"🍶",c:"recycle",t:"金屬類可資源回收"},
+  {id:"m1_12",n:"鋁箔包飲料盒",e:"🧃",c:"recycle",t:"沖洗壓扁後屬資源回收"},
+  {id:"m1_13",n:"塑膠瓶蓋",e:"⭕",c:"recycle",t:"PP/PE 瓶蓋可集中回收"},
+  {id:"m1_14",n:"廢棄鋁盆",e:"🥣",c:"recycle",t:"純金屬器具可回收"},
+  {id:"m1_15",n:"廢棄漁網（幽靈漁具）",e:"🕸️",c:"gear",t:"幽靈漁具需專門回收處理"},
+  {id:"m1_16",n:"大型橘色漁業浮球",e:"🟠",c:"gear",t:"大型浮球屬漁業廢棄物"},
+  {id:"m1_17",n:"生鏽魚鉤與漁線",e:"🪝",c:"gear",t:"尖銳危險漁具需謹慎收容"},
+  {id:"m1_18",n:"廢棄尼龍纜繩",e:"🪢",c:"gear",t:"漁船纜繩容易纏繞海龜"},
+  {id:"m1_19",n:"破損蚵架塑膠管",e:"🥢",c:"gear",t:"養殖廢棄漁具需集中處理"},
+  {id:"m1_20",n:"廢棄誘餌籠",e:"🧺",c:"gear",t:"沉底漁籠會持續困住魚蝦"},
+  {id:"m1_21",n:"發泡保麗龍浮筒",e:"🛟",c:"gear",t:"大型海上浮具屬漁業海廢"},
+  {id:"m1_22",n:"橡膠舊輪胎",e:"🛞",c:"gear",t:"碼頭防撞舊輪胎屬大型廢棄物"},
+  {id:"m1_23",n:"斷裂釣竿",e:"🎣",c:"gear",t:"玻璃纖維釣具不可混入一般塑膠"},
+  {id:"m1_24",n:"漁網鉛錘",e:"⚓",c:"gear",t:"含重金屬漁具需專門處理"},
+  {id:"m1_25",n:"大型塑膠籠具",e:"📦",c:"gear",t:"大型捕撈器材屬漁業海廢"},
+  {id:"m1_26",n:"破損養殖網袋",e:"🛍️",c:"gear",t:"貝類養殖網袋屬漁具類"},
+  {id:"m1_27",n:"沾沙碎保麗龍",e:"⬜",c:"trash",t:"污染碎保麗龍屬不可回收海廢"},
+  {id:"m1_28",n:"香菸蒂",e:"🚬",c:"trash",t:"含醋酸纖維塑膠與毒素"},
+  {id:"m1_29",n:"拋棄式打火機",e:"🔥",c:"trash",t:"複合塑膠金屬屬不可回收海廢"},
+  {id:"m1_30",n:"塑膠吸管",e:"🥤",c:"trash",t:"體積細小無法有效回收"},
+  {id:"m1_31",n:"破舊夾腳拖",e:"🩴",c:"trash",t:"發泡鞋底屬一般海廢"},
+  {id:"m1_32",n:"免洗塑膠湯匙",e:"🥄",c:"trash",t:"一次性餐具屬一般海廢"},
+  {id:"m1_33",n:"彩色碎塑膠片",e:"🧩",c:"trash",t:"無法辨識材質的微碎塑膠"},
+  {id:"m1_34",n:"糖果塑膠包裝紙",e:"🍬",c:"trash",t:"多層膜包裝屬一般垃圾"},
+  {id:"m1_35",n:"破裂氣球碎片",e:"🎈",c:"trash",t:"易被海鳥誤食的一般海廢"},
+  {id:"m1_36",n:"髒污濕紙巾",e:"🧻",c:"trash",t:"含不織布塑膠纖維不可分解"},
+  {id:"m1_37",n:"塑膠牙刷",e:"🪥",c:"trash",t:"複合材質屬一般海廢"},
+  {id:"m1_38",n:"免洗竹筷包裝套",e:"🥢",c:"trash",t:"髒污混合包裝屬一般垃圾"},
+  {id:"m1_39",n:"塑膠棉花棒",e:"🧼",c:"trash",t:"易隨排水溝流入海洋"},
+  {id:"m1_40",n:"破損透明塑膠袋",e:"🛍️",c:"trash",t:"海龜最容易誤認成水母"},
+  {id:"m1_41",n:"活體寄居蟹",e:"🦀",c:"nature",t:"活體生物請溫柔放回大海"},
+  {id:"m1_42",n:"天然螺旋貝殼",e:"🐚",c:"nature",t:"貝殼是寄居蟹的家，請留在海邊"},
+  {id:"m1_43",n:"新鮮綠海藻",e:"🌿",c:"nature",t:"天然海洋植物不屬於垃圾"},
+  {id:"m1_44",n:"天然魚骨頭",e:"🦴",c:"nature",t:"天然有機物會自然分解"},
+  {id:"m1_45",n:"海邊小石頭",e:"🪨",c:"nature",t:"請不要帶走自然砂石"},
+  {id:"m1_46",n:"小海星",e:"⭐",c:"nature",t:"活體海洋生物請放回水中"},
+  {id:"m1_47",n:"天然浮木",e:"🪵",c:"nature",t:"未加工漂流木屬自然物質"},
+  {id:"m1_48",n:"海鳥羽毛",e:"🪶",c:"nature",t:"天然羽毛會隨生態循環分解"},
+  {id:"m1_49",n:"珊瑚礁碎塊",e:"🪸",c:"nature",t:"屬自然海岸物質請留在海灘"},
+  {id:"m1_50",n:"活體小螃蟹",e:"🦀",c:"nature",t:"請勿干擾，讓牠回到沙灘"}
+];
+
+const M3_ITEMS = [
+  {id:"m3_01",n:"油膩的紙便當盒",e:"🍱",a:"trash",w:"嚴重沾油的紙容器會污染紙漿回收，屬一般垃圾。"},
+  {id:"m3_02",n:"洗淨壓扁的寶特瓶",e:"🧴",a:"recycle",w:"清空沖洗後屬資源回收塑膠類。"},
+  {id:"m3_03",n:"感熱紙電子發票",e:"🧾",a:"trash",w:"含雙酚A與特殊塗層，無法紙類回收。"},
+  {id:"m3_04",n:"廢乾電池",e:"🔋",a:"special",w:"含重金屬，需交由超商或清潔隊特殊回收。"},
+  {id:"m3_05",n:"喝剩的咖啡渣",e:"☕",a:"special",w:"天然有機物，可作為廚餘堆肥回收。"},
+  {id:"m3_06",n:"碎裂的陶瓷碗",e:"🥣",a:"trash",w:"陶瓷熔點與玻璃不同，不可混入玻璃回收。"},
+  {id:"m3_07",n:"乾淨的玻璃酒瓶",e:"🍾",a:"recycle",w:"玻璃容器可重複熔煉，屬資源回收。"},
+  {id:"m3_08",n:"用過的衛生紙",e:"🧻",a:"trash",w:"纖維短且沾污，請直接丟一般垃圾。"},
+  {id:"m3_09",n:"生果皮與菜葉",e:"🍌",a:"special",w:"生廚餘可進行堆肥再利用。"},
+  {id:"m3_10",n:"沖洗乾淨的鋁箔包",e:"🧃",a:"recycle",w:"壓扁後屬資源回收紙容器類。"},
+  {id:"m3_11",n:"沾油的披薩紙盒",e:"🍕",a:"trash",w:"油漬部分無法回收，應丟一般垃圾。"},
+  {id:"m3_12",n:"用完的塑膠吸管",e:"🥤",a:"trash",w:"體積太小且材質複雜，屬一般垃圾。"},
+  {id:"m3_13",n:"報紙與舊書本",e:"📰",a:"recycle",w:"乾淨紙張綁好可進行紙類回收。"},
+  {id:"m3_14",n:"行動電源",e:"🔌",a:"special",w:"內含鋰電池，需交給資源回收站特殊處理。"},
+  {id:"m3_15",n:"乾淨的鐵罐頭",e:"🥫",a:"recycle",w:"金屬罐洗淨後屬資源回收。"},
+  {id:"m3_16",n:"過期的藥品",e:"💊",a:"special",w:"不可隨意沖入水槽，應依醫藥規定特殊回收。"},
+  {id:"m3_17",n:"茶葉渣",e:"🍵",a:"special",w:"屬天然植物性廚餘回收。"},
+  {id:"m3_18",n:"海邊沾滿沙的保麗龍",e:"📦",a:"trash",w:"受嚴重污染無法再製，屬一般垃圾。"},
+  {id:"m3_19",n:"乾淨的鋁罐",e:"🥤",a:"recycle",w:"回收價值極高的金屬類資源。"},
+  {id:"m3_20",n:"免洗竹筷",e:"🥢",a:"trash",w:"一次性木竹餐具屬一般垃圾。"},
+  {id:"m3_21",n:"乾淨的牛奶紙盒",e:"🥛",a:"recycle",w:"沖洗剪開晾乾後屬紙容器回收。"},
+  {id:"m3_22",n:"燈泡／燈管",e:"💡",a:"special",w:"部分含汞，需妥善包好交給特殊回收。"},
+  {id:"m3_23",n:"泡泡紙包裝",e:"🫧",a:"trash",w:"多數清潔隊將髒污薄膜視為一般垃圾。"},
+  {id:"m3_24",n:"剩飯與剩菜",e:"🍚",a:"special",w:"屬熟廚餘，可用於回收處理。"},
+  {id:"m3_25",n:"使用過的口罩",e:"😷",a:"trash",w:"含熔噴不織布塑膠層，屬一般垃圾。"},
+  {id:"m3_26",n:"壓扁的紙箱",e:"📦",a:"recycle",w:"移除膠帶壓平後屬紙類回收。"},
+  {id:"m3_27",n:"雞蛋殼",e:"🥚",a:"special",w:"可歸類為堆肥廚餘回收。"},
+  {id:"m3_28",n:"破掉的橡膠手套",e:"🧤",a:"trash",w:"橡膠類無法混入塑膠回收。"},
+  {id:"m3_29",n:"舊眼鏡",e:"👓",a:"trash",w:"鏡片與鏡框複合材質，屬一般垃圾（完整可捐贈）。"},
+  {id:"m3_30",n:"光碟片",e:"💿",a:"recycle",w:"光碟片屬資源回收品項。"},
+  {id:"m3_31",n:"乾淨的塑膠洗潔劑瓶",e:"🧴",a:"recycle",w:"HDPE 材質瓶罐可資源回收。"},
+  {id:"m3_32",n:"香菸蒂",e:"🚬",a:"trash",w:"含塑膠濾嘴與有毒物質，屬一般垃圾。"},
+  {id:"m3_33",n:"魚骨與貝殼",e:"🐟",a:"special",w:"一般可歸類為廚餘或依地方規定處理。"},
+  {id:"m3_34",n:"便條紙（無膠）",e:"📝",a:"recycle",w:"乾淨純紙張可回收。"},
+  {id:"m3_35",n:"水銀體溫計",e:"🌡️",a:"special",w:"含毒性水銀，務必密封交由特殊回收。"},
+  {id:"m3_36",n:"用過的棉花棒",e:"🧼",a:"trash",w:"衛生用品屬一般垃圾。"},
+  {id:"m3_37",n:"塑膠牙膏軟管",e:"🪥",a:"trash",w:"多層複合材質且殘留物難洗，屬一般垃圾。"},
+  {id:"m3_38",n:"不鏽鋼鍋具",e:"🍳",a:"recycle",w:"金屬容器屬資源回收。"},
+  {id:"m3_39",n:"濕紙巾",e:"🧻",a:"trash",w:"含人造纖維不可分解，屬一般垃圾。"},
+  {id:"m3_40",n:"壞掉的小電風扇",e:"🌀",a:"recycle",w:"小型家電可交給清潔隊資源回收。"},
+  {id:"m3_41",n:"橘子皮",e:"🍊",a:"special",w:"天然果皮可當廚餘或自製酵素。"},
+  {id:"m3_42",n:"破損的雨傘",e:"☂️",a:"trash",w:"傘布與傘骨難分離，一般當垃圾處理。"},
+  {id:"m3_43",n:"透明玻璃杯",e:"🥛",a:"recycle",w:"玻璃製品可回收。"},
+  {id:"m3_44",n:"鋁箔紙（烤肉沾油）",e:"🔥",a:"trash",w:"嚴重沾油燒焦的鋁箔紙屬一般垃圾。"},
+  {id:"m3_45",n:"舊手機與充電器",e:"📱",a:"special",w:"電子廢棄物應送至回收點特殊回收。"},
+  {id:"m3_46",n:"牙刷",e:"🪥",a:"trash",w:"複合塑膠材質屬一般垃圾。"},
+  {id:"m3_47",n:"乾淨保鮮盒",e:"🥡",a:"recycle",w:"PP 塑膠容器可資源回收。"},
+  {id:"m3_48",n:"用過的茶包（含訂書針）",e:"🍵",a:"trash",w:"茶葉可廚餘，但混合包袋與釘針建議一般垃圾。"},
+  {id:"m3_49",n:"報廢筆記型電腦",e:"💻",a:"special",w:"電子資訊物品需特殊回收處理。"},
+  {id:"m3_50",n:"乾淨的塑膠飲料杯蓋",e:"🥤",a:"recycle",w:"清洗後屬塑膠類資源回收。"}
+];
+
+const M5_ITEMS = [
+  {id:"m5_01",q:"所謂「微塑膠（Microplastics）」是指直徑小於多少的塑膠碎屑？",o:["5 公釐 (5mm)","5 公分 (5cm)","50 公釐 (50mm)","1 公尺"],a:0,w:"直徑小於 5 公釐的塑膠顆粒或碎屑就稱為微塑膠。"},
+  {id:"m5_02",q:"下列何者是「幽靈漁具」對海洋最大的威脅？",o:["持續纏繞並誤捕海洋生物","讓海水變鹹","反光干擾船隻","讓水溫升高"],a:0,w:"廢棄漁網會在海中持續捕撈並纏繞海龜與鯨豚。"},
+  {id:"m5_03",q:"「生物累積效應」是指微塑膠與毒素在食物鏈中會如何變化？",o:["越往高階掠食者濃度越高","越往高階越低","會自動消失","只停留在藻類"],a:0,w:"小魚吃微塑膠、大魚吃小魚，毒素會逐層累積放大。"},
+  {id:"m5_04",q:"減塑 5R 原則中，排在第一位最重要的是？",o:["Refuse 拒絕","Recycle 回收","Repair 修復","Reuse 重複使用"],a:0,w:"從源頭拒絕不需要的一次性物品最有效。"},
+  {id:"m5_05",q:"為何海龜容易誤食透明塑膠袋？",o:["外觀像水中游動的水母","聞起來很香","會發亮","口感像海草"],a:0,w:"透明塑膠袋隨水流漂動極像海龜主食水母。"},
+  {id:"m5_06",q:"「ICC 國際淨灘行動」紀錄表的主要目的為何？",o:["統計海廢種類以追查源頭","比賽誰撿最快","估算沙子重量","宣傳觀光"],a:0,w:"數據統計能協助推動源頭減塑政策。"},
+  {id:"m5_07",q:"誤食塑膠導致動物胃被填滿卻無營養，稱為什麼現象？",o:["假性飽足感","深度冬眠","光合作用","熱島效應"],a:0,w:"塑膠無法消化，會讓生物以為吃飽最後餓死。"},
+  {id:"m5_08",q:"台灣淨灘最常撿到的生活類海廢通常是？",o:["塑膠瓶蓋、寶特瓶與吸管","電視與冰箱","木頭家具","金銀財寶"],a:0,w:"一次性飲食塑膠用品長年居於海廢前幾名。"},
+  {id:"m5_09",q:"去海邊擦防曬時，避免哪種成分對珊瑚較友善？",o:["含氧苯酮的防曬乳","物理性防曬","穿水母衣","戴遮陽帽"],a:0,w:"氧苯酮與桂皮酸鹽容易造成珊瑚白化。"},
+  {id:"m5_10",q:"下列哪種材質在海中分解時間通常最長？",o:["玻璃瓶與漁線","蘋果皮","報紙","純棉布"],a:0,w:"塑膠漁線約需數百年，玻璃瓶甚至達數千年。"},
+  {id:"m5_11",q:"下列哪一項屬於「一次級微塑膠」？",o:["洗面乳裡的塑膠柔珠","寶特瓶曬碎的碎片","漁網磨損纖維","保麗龍碎屑"],a:0,w:"製造時本身就做成微粒大小的塑膠即為一次級微塑膠。"},
+  {id:"m5_12",q:"洗衣時會釋放大量塑膠微纖維流入海洋的衣物通常是？",o:["聚酯纖維等合成衣物","純棉衣服","純麻衣物","真絲衣物"],a:0,w:"合成纖維每次機洗會脫落大量細微塑膠絲。"},
+  {id:"m5_13",q:"海洋垃圾帶（如太平洋垃圾帶）主要是因為什麼力量聚集？",o:["海洋環流（洋流）","海底火山","魚群搬運","月球潮汐"],a:0,w:"大型海洋環流會將漂浮海廢捲入中心形成垃圾帶。"},
+  {id:"m5_14",q:"「淨灘不如減塑」這句話想強調的觀念是？",o:["從生活減少製造垃圾才是根本","不要去參加淨灘","垃圾埋在沙裡就好","海洋會自己消化"],a:0,w:"淨灘是補救，減少一次性消費才是源頭解方。"},
+  {id:"m5_15",q:"以下哪種做法最符合減塑 5R 中的 Reuse？",o:["自備環保杯重複裝水","直接買瓶裝水","每次拿新塑膠袋","把寶特瓶丟海邊"],a:0,w:"重複使用環保杯具可大幅減少廢棄物。"},
+  {id:"m5_16",q:"香菸蒂丟在路邊水溝，最後可能造成什麼問題？",o:["隨雨水流入海洋危害生物","變成魚飼料","馬上溶解","淨化水質"],a:0,w:"濾嘴含塑膠纖維與重金屬，毒害水中生物。"},
+  {id:"m5_17",q:"下列何者不是減少海廢的有效方法？",o:["多使用一次性塑膠吸管","自備購物袋","做好資源回收","參與環境教育"],a:0,w:"應盡量減少或拒絕一次性吸管。"},
+  {id:"m5_18",q:"台灣哪裡的海域也常見養殖業保麗龍碎屑？",o:["西南沿海潮間帶","中央山脈山頂","高山湖泊","地下水層"],a:0,w:"蚵架與浮具受風浪拍打易碎裂飄上沙灘。"},
+  {id:"m5_19",q:"撿到完整活體寄居蟹正在背塑膠瓶蓋時，較好的做法是？",o:["不強行拔出，協助改善環境並減少垃圾","帶回家養","直接丟進回收桶","塗上油漆"],a:0,w:"強行拔殼會傷害牠，減少海廢與歸還天然貝殼才是正解。"},
+  {id:"m5_20",q:"下列哪一種塑膠回收標誌編號最常見於透明寶特瓶？",o:["1 號 PET","3 號 PVC","6 號 PS","7 號 OTHER"],a:0,w:"透明寶特瓶大多為 1 號 PET 材質。"},
+  {id:"m5_21",q:"6 號 PS 材質通常常見於哪種容易碎裂成白色小球的物品？",o:["保麗龍箱與杯具","不鏽鋼便當盒","玻璃酒瓶","純紙箱"],a:0,w:"發泡聚苯乙烯（保麗龍）極易碎裂飄散。"},
+  {id:"m5_22",q:"為什麼海鳥會把打火機和瓶蓋餵給雛鳥？",o:["鮮豔顏色像魚或蝦","覺得很有趣","想幫雛鳥保暖","用來築巢"],a:0,w:"海鳥難以分辨色彩鮮豔的塑膠碎片與食物。"},
+  {id:"m5_23",q:"海洋中約有多少比例的塑膠垃圾最後可能沉入海底或碎裂？",o:["大部分會沉降或碎成微塑膠","全部永遠浮在海面","全部會蒸發","被鯨魚吃光"],a:0,w:"許多塑膠沾附藻類後密度增加而沉入深海。"},
+  {id:"m5_24",q:"「世界海洋日」是每年的哪一天？",o:["6 月 8 日","1 月 1 日","12 月 25 日","4 月 1 日"],a:0,w:"聯合國訂定每年 6 月 8 日為世界海洋日。"},
+  {id:"m5_25",q:"下列何者屬於「二次級微塑膠」？",o:["大型塑膠受日曬與海浪分解的碎片","洗面乳柔珠","工業塑膠原粒","全新寶特瓶"],a:0,w:"大型塑膠垃圾在環境中裂解後形成二次級微塑膠。"},
+  {id:"m5_26",q:"海浪與陽光會加速塑膠變脆碎裂，這叫做？",o:["光降解與風化作用","發酵作用","昇華作用","冷凝作用"],a:0,w:"紫外線會讓塑膠聚合物斷裂，但不會完全消失。"},
+  {id:"m5_27",q:"參加淨灘活動時，下列哪種裝備最能保護雙手？",o:["防割厚手套與包頭鞋","赤手赤腳","穿紙拖鞋","不帶任何裝備"],a:0,w:"沙灘上常有碎玻璃、生鏽鐵釘與針頭。"},
+  {id:"m5_28",q:"如果不小心在海邊撿到廢棄醫療針頭，應該？",o:["勿徒手撿拾，標示並通報相關單位","直接塞口袋","丟進大海","折斷它"],a:0,w:"尖銳醫療廢棄物有感染風險。"},
+  {id:"m5_29",q:"下列哪種動物是海洋生態中常被漁網纏繞的保育類？",o:["綠蠵龜","麻雀","梅花鹿","臺灣黑熊"],a:0,w:"綠蠵龜需定期浮上水面換氣，被纏繞容易溺斃。"},
+  {id:"m5_30",q:"台灣自 2019 年起推動內用禁止提供什麼給消費者？",o:["一次性塑膠吸管","環保筷","玻璃杯","瓷碗"],a:0,w:"公部門、學校、百貨等內用場所已停用一次用塑膠吸管。"},
+  {id:"m5_31",q:"「海廢再生」的意思是？",o:["將撿回的海廢加工製成新產品","把垃圾倒回海裡","直接焚燒","掩埋在沙灘"],a:0,w:"如將寶特瓶抽紗做成機能衣或眼鏡框。"},
+  {id:"m5_32",q:"珊瑚礁被大片廢棄漁網覆蓋會造成什麼結果？",o:["擋住陽光與磨損導致死亡","長得更快","變成五彩繽紛","吸引更多小魚"],a:0,w:"珊瑚共生藻需要陽光行光合作用。"},
+  {id:"m5_33",q:"以下哪種日常習慣會不小心把微塑膠送進河川？",o:["隨意亂丟塑膠包裝紙在路上","確實做好分類","自備環保袋","用玻璃杯喝水"],a:0,w:"路面垃圾會隨雨水與排水系統匯入河川再入海。"},
+  {id:"m5_34",q:"「循環經濟」與線性經濟最大的不同在於？",o:["讓資源重複循環減少廢棄","用完立刻丟掉","大量開採原料","不進行回收"],a:0,w:"延長產品生命週期，降低對自然環境的消耗。"},
+  {id:"m5_35",q:"下列哪種容器最適合外帶飲料減塑？",o:["自備可重複使用環保杯","買瓶裝飲料","拿免洗紙杯","每次買新塑膠杯"],a:0,w:"台灣許多飲料店也提供自備環保杯折價優惠。"},
+  {id:"m5_36",q:"一般市售「紙杯」為什麼其實也含有塑膠？",o:["內層淋有一層防水塑膠膜","整杯都是保麗龍","表面塗滿油漆","摻入大量橡膠"],a:0,w:"紙杯需靠聚乙烯防水膜防止飲料滲漏。"},
+  {id:"m5_37",q:"下列何者不是 ICC 國際淨灘分類的大類之一？",o:["太空船殘骸","飲食與包裝類","漁業與娛樂類","吸菸相關類"],a:0,w:"ICC 主要追蹤生活飲食、漁具、吸菸與衛生用品類。"},
+  {id:"m5_38",q:"為何「可分解塑膠」在深海低溫環境下仍可能很久不分解？",o:["缺乏高溫工業堆肥條件","海水太甜","魚不敢吃","會自動變硬"],a:0,w:"多數生物可分解塑膠需在特定溫度與濕度下才能分解。"},
+  {id:"m5_39",q:"下列哪一種做法有助於減少漁業海廢？",o:["落實漁具標記與回收制度","把破網丟海裡","增加塑膠浮球","永遠不維修漁網"],a:0,w:"標記與回收能大幅減少幽靈漁具流失。"},
+  {id:"m5_40",q:"小學生最容易在生活中做到的護海第一步是？",o:["出門記得帶水壺與環保袋","自己造大型潛水艇","每天搭飛機去淨灘","禁止所有人吃飯"],a:0,w:"從日常小習慣開始就能減少大量一次性垃圾。"},
+  {id:"m5_41",q:"「淨海」與「淨灘」的主要差別是？",o:["淨海是下水清除海底或海面垃圾","兩者完全一樣","淨海只在沙漠進行","淨灘都在海底進行"],a:0,w:"淨海常需要潛水員協助打撈覆蓋珊瑚的漁網。"},
+  {id:"m5_42",q:"當海灘上出現大量天然海草時，應該？",o:["留在原地，那是生態棲地與養分","全部當垃圾裝袋丟掉","用塑膠布蓋住","倒洗潔精清洗"],a:0,w:"天然海草可提供小生物躲藏並固定沙灘。"},
+  {id:"m5_43",q:"以下何者對「無塑生活」的描述最正確？",o:["盡量減少不必要的一次性塑膠使用","一輩子不能碰任何塑膠","把家裡電器全丟掉","拒絕看醫生"],a:0,w:"重點是減少浪費，並非極端完全禁用醫療等必要塑膠。"},
+  {id:"m5_44",q:"什麼是「海漂垃圾」？",o:["隨洋流漂浮在海面的廢棄物","海裡游的熱帶魚","會發光的浮游生物","天然海浪泡沫"],a:0,w:"許多海漂垃圾來自陸地河川或海上船隻。"},
+  {id:"m5_45",q:"塑膠瓶蓋常常比瓶身更容易被忽略撿起，原因是？",o:["體積小容易混入沙中","會自動飛走","顏色跟空氣一樣","聞起來很臭"],a:0,w:"小塑膠碎塊與瓶蓋常藏在潮線沙粒間。"},
+  {id:"m5_46",q:"減少網購過度包裝，最好的做法是？",o:["集中購買並選擇循環包裝商家","每天分十筆下單","要求多纏十層膠帶","丟掉紙箱不回收"],a:0,w:"集中運送可減少氣泡袋與膠帶消耗。"},
+  {id:"m5_47",q:"為什麼海洋生態系健康對人類很重要？",o:["提供氧氣、食物並調節全球氣候","只用來游泳","跟人類完全無關","只是風景好看"],a:0,w:"海洋浮游植物製造了地球很大比例的氧氣。"},
+  {id:"m5_48",q:"哪個國際組織長期推動全球海洋保護與減塑？",o:["聯合國環境規劃署 (UNEP)","國際象棋總會","世界足球協會","籃球聯盟"],a:0,w:"UNEP 積極推動全球塑膠公約談判。"},
+  {id:"m5_49",q:"發現有人在海邊隨意傾倒廢棄物時，應？",o:["記錄時間地點並通報環保單位","一起跟著倒","假裝沒看到","大吵一架"],a:0,w:"保持安全並交由公部門依法處理最恰當。"},
+  {id:"m5_50",q:"參加環保活動後，最能擴大影響力的方式是？",o:["把減塑知識分享給家人與朋友","把心得藏起來","回家繼續亂丟垃圾","不再提起這件事"],a:0,w:"一人影響十人，能加速打造無塑藍色星球。"}
+];
+
+// ============================================================
+// 不重複抽題引擎（Fisher-Yates + localStorage usedIds 黑名單）
+// ============================================================
+const USED_KEYS = { 1: "ocean_used_m1", 3: "ocean_used_m3", 5: "ocean_used_m5" };
+const BANKS = { 1: M1_ITEMS, 3: M3_ITEMS, 5: M5_ITEMS };
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getUsedIds(mode) {
+  try {
+    const raw = localStorage.getItem(USED_KEYS[mode]);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+function saveUsedIds(mode, ids) {
+  try { localStorage.setItem(USED_KEYS[mode], JSON.stringify(ids)); } catch (e) {}
+}
+function getRemainingCount(mode) {
+  const used = new Set(getUsedIds(mode));
+  return Math.max(0, BANKS[mode].length - used.size);
+}
+function updateDeckUI(mode) {
+  const rem = getRemainingCount(mode);
+  const total = BANKS[mode].length;
+  const lobbyEl = document.getElementById(`rem-lobby-${mode}`);
+  if (lobbyEl) lobbyEl.textContent = rem;
+  const gameEl = document.getElementById(`g${mode}-rem`);
+  if (gameEl) gameEl.textContent = `${rem} / ${total}`;
+}
+function drawUniqueItem(mode) {
+  const bank = BANKS[mode];
+  let used = getUsedIds(mode);
+  let avail = bank.filter(it => !used.includes(it.id));
+  if (avail.length === 0) {
+    // 全部 50 題都出完才清空重新一輪
+    used = [];
+    avail = bank.slice();
+    showToast(`🎉 第 ${mode} 關全部 50 題已挑戰完成，已為你開啟全新一輪！`);
+  }
+  const picked = shuffle(avail)[0];
+  used.push(picked.id);
+  saveUsedIds(mode, used);
+  updateDeckUI(mode);
+  return picked;
+}
+function resetDeck(mode) {
+  saveUsedIds(mode, []);
+  updateDeckUI(mode);
+  playSound("click");
+  showToast(`已重置第 ${mode} 關的 50 題不重複題庫紀錄！`);
+}
+
+// ============================================================
+// 狀態管理、音效與統計資料（localStorage + 可選 Firebase Firestore）
+// ============================================================
+let gameState = { totalScore: 0, highScores: { 1:0, 2:0, 3:0, 4:0, 5:0 } };
+let playerId = "";
+let isMuted = false;
+let audioCtx = null;
+let currentMode = null;
+
+function getPlayerId() {
+  try {
+    let pid = localStorage.getItem(STORAGE_PLAYER_ID);
+    if (!pid) {
+      pid = "P-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      localStorage.setItem(STORAGE_PLAYER_ID, pid);
+    }
+    return pid;
+  } catch (e) {
+    return "P-GUEST";
+  }
+}
+
+function loadGameState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_GAME);
+    if (raw) {
+      const p = JSON.parse(raw);
+      gameState.totalScore = p.totalScore || 0;
+      gameState.highScores = Object.assign({ 1:0,2:0,3:0,4:0,5:0 }, p.highScores || {});
+    }
+  } catch (e) {}
+  document.getElementById("global-total-score").textContent = gameState.totalScore;
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById(`hi-${i}`);
+    if (el) el.textContent = gameState.highScores[i] || 0;
+  }
+  [1,3,5].forEach(updateDeckUI);
+}
+
+function saveGameScore(mode, score) {
+  const s = Math.max(0, Math.round(score));
+  gameState.totalScore += s;
+  let isNew = false;
+  if (s > (gameState.highScores[mode] || 0)) {
+    gameState.highScores[mode] = s;
+    isNew = true;
+  }
+  try { localStorage.setItem(STORAGE_GAME, JSON.stringify(gameState)); } catch (e) {}
+  loadGameState();
+  recordAnalyticsSession(mode, s);
+  return isNew;
+}
+
+function getLocalAnalytics() {
+  try {
+    const raw = localStorage.getItem(STORAGE_ANALYTICS);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    totalPlays: 0,
+    players: [],
+    modeCounts: { 1:0, 2:0, 3:0, 4:0, 5:0 },
+    totalScore: 0,
+    logs: []
+  };
+}
+
+function recordAnalyticsSession(mode, score) {
+  const data = getLocalAnalytics();
+  data.totalPlays += 1;
+  data.totalScore = (data.totalScore || 0) + score;
+  data.modeCounts[mode] = (data.modeCounts[mode] || 0) + 1;
+  if (!data.players.includes(playerId)) data.players.push(playerId);
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,"0")}/${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+  data.logs.unshift({ time: timeStr, playerId, mode, score });
+  if (data.logs.length > 20) data.logs = data.logs.slice(0, 20);
+  try { localStorage.setItem(STORAGE_ANALYTICS, JSON.stringify(data)); } catch (e) {}
+  // 若外部環境已注入 Firebase，可於此同步寫入（無設定則安全略過）
+  if (typeof window.__oceanRecordCloud === "function") {
+    try { window.__oceanRecordCloud({ time: timeStr, playerId, mode, score }); } catch (e) {}
+  }
+}
+
+// 音效
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById("mute-btn").textContent = isMuted ? "🔇 靜音" : "🔊 音效";
+  if (!isMuted) playSound("click");
+}
+function playSound(type) {
+  if (isMuted) return;
+  initAudio();
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (type === "click") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+      g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === "ok") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.06);
+      osc.frequency.setValueAtTime(784, now + 0.12);
+      g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "err") {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(210, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+      g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === "win") {
+      osc.type = "triangle";
+      [523, 659, 784, 1046].forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.09));
+      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+      osc.start(now); osc.stop(now + 0.52);
+    }
+  } catch (e) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+// ============================================================
+// 後台密碼驗證與統計看板（含即時重新整理按鈕）
+// ============================================================
+function openAdminPasswordModal() {
+  playSound("click");
+  document.getElementById("pw-input").value = "";
+  document.getElementById("pw-error").textContent = "";
+  document.getElementById("pw-modal").classList.remove("hidden");
+  setTimeout(() => document.getElementById("pw-input").focus(), 60);
+}
+
+function submitAdminPassword() {
+  const val = document.getElementById("pw-input").value;
+  if (val !== ADMIN_PASSWORD) {
+    playSound("err");
+    document.getElementById("pw-error").textContent = "密碼錯誤，無法進入後台統計看板！";
+    document.getElementById("pw-input").value = "";
+    return;
+  }
+  playSound("ok");
+  closeModal("pw-modal");
+  document.getElementById("admin-modal").classList.remove("hidden");
+  refreshAdminStats(false);
+}
+
+async function refreshAdminStats(showFeedback) {
+  let data = getLocalAnalytics();
+  let sourceLabel = "本機 localStorage";
+  if (typeof window.__oceanFetchCloud === "function") {
+    try {
+      const cloud = await window.__oceanFetchCloud();
+      if (cloud && typeof cloud.totalPlays === "number") {
+        data = cloud;
+        sourceLabel = "雲端 Firestore 同步";
+      }
+    } catch (e) {
+      sourceLabel = "本機 localStorage（離線）";
+    }
+  }
+
+  document.getElementById("adm-total-plays").textContent = data.totalPlays || 0;
+  document.getElementById("adm-unique-players").textContent = Array.isArray(data.players) ? data.players.length : 0;
+  document.getElementById("adm-total-score").textContent = data.totalScore || 0;
+
+  // 長條圖
+  const counts = data.modeCounts || {};
+  const maxC = Math.max(1, ...[1,2,3,4,5].map(i => counts[i] || 0));
+  const barsEl = document.getElementById("admin-bars");
+  barsEl.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    const c = counts[i] || 0;
+    const pct = Math.round((c / maxC) * 100);
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `<div class="bar-name">${MODE_NAMES[i]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-count">${c} 次</div>`;
+    barsEl.appendChild(row);
+  }
+
+  // 最近 20 筆紀錄
+  const tbody = document.getElementById("admin-logs-body");
+  tbody.innerHTML = "";
+  const logs = Array.isArray(data.logs) ? data.logs.slice(0, 20) : [];
+  if (logs.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">尚無遊玩紀錄</td></tr>`;
+  } else {
+    logs.forEach(lg => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${lg.time || "-"}</td><td>${lg.playerId || "-"}</td><td>${MODE_NAMES[lg.mode] || lg.mode}</td><td><strong>${lg.score}</strong></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const now = new Date();
+  const hhmmss = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+  document.getElementById("admin-sync-info").textContent = `來源：${sourceLabel} ｜ 最後更新時間：${hhmmss}`;
+  if (showFeedback) {
+    playSound("click");
+    showToast(`✅ 統計資料已即時更新（${hhmmss}）`);
+  }
+}
+
+// ============================================================
+// 畫面與動畫生命週期管理
+// ============================================================
+let activeAnimId = null;
+let activeIntervals = [];
+let g2Active = false;
+let g4Active = false;
+
+function stopAll() {
+  if (activeAnimId !== null) {
+    cancelAnimationFrame(activeAnimId);
+    activeAnimId = null;
+  }
+  activeIntervals.forEach(id => clearInterval(id));
+  activeIntervals = [];
+  g2Active = false;
+  g4Active = false;
+}
+
+function showView(id) {
+  ["view-lobby","view-game1","view-game2","view-game3","view-game4","view-game5"].forEach(v => {
+    document.getElementById(v).classList.toggle("hidden", v !== id);
+  });
+}
+
+function goHome() {
+  playSound("click");
+  stopAll();
+  currentMode = null;
+  closeModal("result-modal");
+  document.getElementById("home-btn").classList.add("hidden");
+  showView("view-lobby");
+  loadGameState();
+}
+
+function startGame(mode) {
+  playSound("click");
+  stopAll();
+  currentMode = mode;
+  closeModal("result-modal");
+  document.getElementById("home-btn").classList.remove("hidden");
+  showView(`view-game${mode}`);
+  if (mode === 1) initG1();
+  if (mode === 2) initG2();
+  if (mode === 3) initG3();
+  if (mode === 4) initG4();
+  if (mode === 5) initG5();
+}
+
+function showResult(emoji, title, sub, score, isNew) {
+  playSound("win");
+  document.getElementById("res-emoji").textContent = emoji;
+  document.getElementById("res-title").textContent = title;
+  document.getElementById("res-sub").textContent = sub;
+  document.getElementById("res-score").textContent = score;
+  document.getElementById("res-new").classList.toggle("hidden", !isNew);
+  document.getElementById("result-modal").classList.remove("hidden");
+}
+function replayCurrent() { if (currentMode) startGame(currentMode); }
+function closeResultAndHome() { goHome(); }
+
+// ============================================================
+// 第 1 關：海廢分類遊戲（50 題不重複）
+// ============================================================
+let g1Score = 0, g1Combo = 0, g1Time = 60, g1Current = null;
+const G1_CAT_NAMES = {
+  recycle: "可回收塑膠/金屬",
+  gear: "危險/大型漁具",
+  trash: "一般海廢/不可回收",
+  nature: "放回大海"
+};
+
+function initG1() {
+  g1Score = 0; g1Combo = 0; g1Time = 60;
+  document.getElementById("g1-score").textContent = 0;
+  document.getElementById("g1-combo").textContent = 0;
+  document.getElementById("g1-timer").textContent = 60;
+  updateDeckUI(1);
+  setG1Feedback("點擊下方對應分類桶，或將海廢拖曳進去！", "");
+  nextG1();
+  const tid = setInterval(() => {
+    g1Time--;
+    document.getElementById("g1-timer").textContent = g1Time;
+    if (g1Time <= 0) {
+      stopAll();
+      const isNew = saveGameScore(1, g1Score);
+      showResult("♻️", "淨灘時間到！", "感謝你幫忙精準分類清理海岸線！", g1Score, isNew);
+    }
+  }, 1000);
+  activeIntervals.push(tid);
+}
+
+function nextG1() {
+  g1Current = drawUniqueItem(1);
+  document.getElementById("g1-emoji").textContent = g1Current.e;
+  document.getElementById("g1-name").textContent = g1Current.n;
+}
+
+function setG1Feedback(text, cls) {
+  const el = document.getElementById("g1-feedback");
+  el.textContent = text;
+  el.className = "feedback-box" + (cls ? " " + cls : "");
+}
+function g1Drop(e, cat) { e.preventDefault(); g1Classify(cat); }
+function g1Classify(cat) {
+  if (g1Time <= 0 || !g1Current) return;
+  if (cat === g1Current.c) {
+    g1Combo++;
+    const pts = 10 + Math.min(g1Combo - 1, 5) * 2;
+    g1Score += pts;
+    playSound("ok");
+    setG1Feedback(`✅ 正確 +${pts} 分｜${g1Current.t}`, "ok");
+  } else {
+    g1Combo = 0;
+    g1Score = Math.max(0, g1Score - 5);
+    playSound("err");
+    setG1Feedback(`❌ 分錯囉！應放入「${G1_CAT_NAMES[g1Current.c]}」`, "err");
+  }
+  document.getElementById("g1-score").textContent = g1Score;
+  document.getElementById("g1-combo").textContent = g1Combo;
+  nextG1();
+}
+
+// ============================================================
+// 第 2 關：幫海龜閃避垃圾（90 秒・固定 X 軸軌道・大幅降低靈敏度）
+// ============================================================
+let g2Canvas, g2Ctx, g2Score = 0, g2Lives = 3, g2Time = 90, g2Frame = 0;
+// 嚴格固定在左側垂直線 turtle.x = 120（小螢幕等比置於安全左側）
+const TURTLE_FIXED_X = 115;
+let g2Turtle = { x: TURTLE_FIXED_X, y: 200, targetY: 200, vy: 0, r: 22, invuln: 0 };
+let g2Entities = [];
+let g2Dragging = false;
+let g2Keys = {};
+
+function resizeCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(320, Math.floor(rect.width));
+  canvas.height = Math.max(260, Math.floor(rect.height));
+}
+
+function initG2() {
+  g2Canvas = document.getElementById("g2-canvas");
+  g2Ctx = g2Canvas.getContext("2d");
+  resizeCanvas(g2Canvas);
+
+  g2Score = 0; g2Lives = 3; g2Time = 90; g2Frame = 0;
+  g2Entities = [];
+  g2Dragging = false;
+  g2Turtle = {
+    x: Math.min(TURTLE_FIXED_X, Math.floor(g2Canvas.width * 0.2)),
+    y: g2Canvas.height / 2,
+    targetY: g2Canvas.height / 2,
+    vy: 0,
+    r: 22,
+    invuln: 0
+  };
+  g2Active = true;
+  updateG2HUD();
+
+  // 滑鼠/觸控：只讀取垂直 Y 座標，完全忽略 X 座標（固定在線，不可往後或左右移動）
+  g2Canvas.onpointerdown = (e) => {
+    if (!g2Active) return;
+    g2Dragging = true;
+    const rect = g2Canvas.getBoundingClientRect();
+    g2Turtle.targetY = clampY(e.clientY - rect.top);
+  };
+  g2Canvas.onpointermove = (e) => {
+    if (!g2Active || !g2Dragging) return;
+    const rect = g2Canvas.getBoundingClientRect();
+    g2Turtle.targetY = clampY(e.clientY - rect.top);
+  };
+  window.addEventListener("pointerup", () => { g2Dragging = false; });
+
+  const tid = setInterval(() => {
+    if (!g2Active) return;
+    g2Time--;
+    document.getElementById("g2-timer").textContent = g2Time;
+    if (g2Time <= 0) {
+      g2Score += 100; // 90 秒存活通關獎勵
+      stopAll();
+      const isNew = saveGameScore(2, g2Score);
+      showResult("🐢", "90 秒挑戰通關！", "太棒了！你成功守護綠蠵龜避開所有海廢（含通關獎勵 +100 分）！", g2Score, isNew);
+    }
+  }, 1000);
+  activeIntervals.push(tid);
+
+  g2Loop();
+}
+
+function clampY(y) {
+  return Math.max(36, Math.min(g2Canvas.height - 36, y));
+}
+
+function updateG2HUD() {
+  document.getElementById("g2-score").textContent = g2Score;
+  document.getElementById("g2-lives").textContent = "❤️".repeat(Math.max(0, g2Lives));
+  document.getElementById("g2-timer").textContent = g2Time;
+}
+
+// 自繪高對比深森林綠綠蠵龜
+function drawDeepGreenTurtle(ctx, x, y, frame, blink) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (blink) ctx.globalAlpha = 0.45;
+
+  // 柔和陰影
+  ctx.fillStyle = "rgba(0, 20, 40, 0.35)";
+  ctx.beginPath();
+  ctx.ellipse(2, 16, 26, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const flap = Math.sin(frame * 0.14) * 6;
+
+  // 後鰭
+  ctx.fillStyle = "#14532d";
+  ctx.strokeStyle = "#0d2b10";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(-20, -10 - flap * 0.4, 9, 5, -0.5, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-20, 10 + flap * 0.4, 9, 5, 0.5, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // 前鰭（動態划水）
+  ctx.fillStyle = "#1b5e20";
+  ctx.beginPath();
+  ctx.ellipse(8, -18 - flap * 0.7, 14, 6, 0.45 + flap * 0.03, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(8, 18 + flap * 0.7, 14, 6, -0.45 - flap * 0.03, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // 頭部（朝右）
+  ctx.fillStyle = "#2e7d32";
+  ctx.beginPath();
+  ctx.ellipse(26, 0, 10, 8, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // 眼睛
+  ctx.fillStyle = "#0d2b10";
+  ctx.beginPath();
+  ctx.arc(30, -3, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(30.6, -3.6, 0.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 龜殼外層（深森林綠）
+  ctx.fillStyle = "#1b5e20";
+  ctx.strokeStyle = "#0d2b10";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 23, 17, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // 六角形龜殼花紋（#2e7d32）
+  ctx.fillStyle = "#2e7d32";
+  ctx.strokeStyle = "#0d2b10";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    const px = Math.cos(a) * 10;
+    const py = Math.sin(a) * 7.5;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // 輻射龜甲線條
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 7.5);
+    ctx.lineTo(Math.cos(a) * 21, Math.sin(a) * 15.5);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function g2Loop() {
+  if (!g2Active) return;
+  g2Frame++;
+
+  // 嚴格清除上一幀畫面，杜絕任何殘影或複製
+  g2Ctx.clearRect(0, 0, g2Canvas.width, g2Canvas.height);
+
+  // 固定 X 軸：永遠維持在同一條垂直線上，完全禁止左右或往後移動
+  g2Turtle.x = Math.min(TURTLE_FIXED_X, Math.floor(g2Canvas.width * 0.2));
+
+  // 【大幅降低靈敏度】柔和慢速鍵盤控制 + 平滑阻尼跟隨
+  const kbStep = 3.2; // 低速穩重，不會突然飄過頭
+  if (g2Keys["ArrowUp"] || g2Keys["w"] || g2Keys["W"]) {
+    g2Turtle.targetY = clampY(g2Turtle.targetY - kbStep);
+  }
+  if (g2Keys["ArrowDown"] || g2Keys["s"] || g2Keys["S"]) {
+    g2Turtle.targetY = clampY(g2Turtle.targetY + kbStep);
+  }
+  const dyDiff = g2Turtle.targetY - g2Turtle.y;
+  const maxStep = 4.0; // 最大單幀移動距離限制
+  const smoothMove = Math.max(-maxStep, Math.min(maxStep, dyDiff * 0.14));
+  g2Turtle.y = clampY(g2Turtle.y + smoothMove);
+
+  // 海洋背景漸層
+  const grad = g2Ctx.createLinearGradient(0, 0, 0, g2Canvas.height);
+  grad.addColorStop(0, "#0284c7");
+  grad.addColorStop(0.55, "#0369a1");
+  grad.addColorStop(1, "#0c4a6e");
+  g2Ctx.fillStyle = grad;
+  g2Ctx.fillRect(0, 0, g2Canvas.width, g2Canvas.height);
+
+  // 淡淡的固定垂直軌道導引虛線
+  g2Ctx.save();
+  g2Ctx.setLineDash([7, 7]);
+  g2Ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
+  g2Ctx.lineWidth = 2;
+  g2Ctx.beginPath();
+  g2Ctx.moveTo(g2Turtle.x, 18);
+  g2Ctx.lineTo(g2Turtle.x, g2Canvas.height - 18);
+  g2Ctx.stroke();
+  g2Ctx.restore();
+
+  // 背景泡泡
+  g2Ctx.save();
+  g2Ctx.fillStyle = "rgba(255,255,255,0.12)";
+  for (let i = 0; i < 8; i++) {
+    const bx = ((g2Canvas.width - g2Frame * (0.7 + i * 0.12)) % g2Canvas.width + g2Canvas.width) % g2Canvas.width;
+    const by = (i * 53 + 25) % g2Canvas.height;
+    g2Ctx.beginPath();
+    g2Ctx.arc(bx, by, 3 + (i % 3) * 2, 0, Math.PI * 2);
+    g2Ctx.fill();
+  }
+  g2Ctx.restore();
+
+  // 產生水中物件
+  const baseSpd = 2.6 + Math.min(2.4, (90 - g2Time) * 0.028);
+  if (g2Frame % 52 === 0) {
+    const r = Math.random();
+    const type = r < 0.38 ? "jelly" : (r < 0.72 ? "bag" : "net");
+    g2Entities.push({
+      type,
+      x: g2Canvas.width + 40,
+      y: 36 + Math.random() * (g2Canvas.height - 72),
+      r: type === "net" ? 26 : 19,
+      phase: Math.random() * Math.PI * 2,
+      spd: baseSpd + Math.random() * 0.8
+    });
+  }
+
+  // 繪製與碰撞判定
+  for (let i = g2Entities.length - 1; i >= 0; i--) {
+    const e = g2Entities[i];
+    e.x -= e.spd;
+    e.phase += 0.06;
+    e.y += Math.sin(e.phase) * 0.45;
+
+    if (e.type === "jelly") {
+      g2Ctx.save();
+      g2Ctx.translate(e.x, e.y);
+      g2Ctx.shadowColor = "#7dd3fc";
+      g2Ctx.shadowBlur = 14;
+      g2Ctx.fillStyle = "rgba(186, 230, 253, 0.9)";
+      g2Ctx.beginPath();
+      g2Ctx.arc(0, 0, 14, Math.PI, 0);
+      g2Ctx.quadraticCurveTo(0, 7, -14, 0);
+      g2Ctx.fill();
+      g2Ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+      g2Ctx.lineWidth = 2;
+      for (let t = -8; t <= 8; t += 5) {
+        g2Ctx.beginPath();
+        g2Ctx.moveTo(t, 4);
+        g2Ctx.quadraticCurveTo(t + Math.sin(e.phase + t) * 4, 13, t, 22);
+        g2Ctx.stroke();
+      }
+      g2Ctx.restore();
+    } else if (e.type === "bag") {
+      g2Ctx.save();
+      g2Ctx.translate(e.x, e.y);
+      g2Ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+      g2Ctx.strokeStyle = "rgba(203, 213, 225, 0.92)";
+      g2Ctx.lineWidth = 1.6;
+      g2Ctx.beginPath();
+      g2Ctx.moveTo(-13, -8); g2Ctx.lineTo(-9, -17); g2Ctx.lineTo(-3, -10);
+      g2Ctx.lineTo(4, -10); g2Ctx.lineTo(10, -17); g2Ctx.lineTo(14, -8);
+      g2Ctx.lineTo(17, 12); g2Ctx.lineTo(4, 15); g2Ctx.lineTo(-6, 13); g2Ctx.lineTo(-16, 15);
+      g2Ctx.closePath();
+      g2Ctx.fill(); g2Ctx.stroke();
+      g2Ctx.restore();
+    } else {
+      g2Ctx.save();
+      g2Ctx.font = "36px sans-serif";
+      g2Ctx.textAlign = "center";
+      g2Ctx.textBaseline = "middle";
+      g2Ctx.fillText("🕸️", e.x, e.y);
+      g2Ctx.restore();
+    }
+
+    const dist = Math.hypot(g2Turtle.x - e.x, g2Turtle.y - e.y);
+    if (dist < g2Turtle.r + e.r - 4) {
+      if (e.type === "jelly") {
+        g2Score += 20;
+        playSound("ok");
+        document.getElementById("g2-badge").textContent = "😋 吃到發光真水母！+20 分";
+        g2Entities.splice(i, 1);
+        updateG2HUD();
+        continue;
+      } else if (g2Turtle.invuln <= 0) {
+        g2Lives--;
+        g2Turtle.invuln = 70;
+        playSound("err");
+        document.getElementById("g2-badge").textContent = e.type === "bag" ? "⚠️ 誤食透明塑膠袋！" : "⚠️ 撞到漂流漁網！";
+        g2Entities.splice(i, 1);
+        updateG2HUD();
+        if (g2Lives <= 0) {
+          stopAll();
+          const isNew = saveGameScore(2, g2Score);
+          showResult("🐢", "海龜需要休息了", "透明塑膠袋與水母極像，下次穩穩地上下閃避再試一次！", g2Score, isNew);
+          return;
+        }
+        continue;
+      }
+    }
+    if (e.x < -50) g2Entities.splice(i, 1);
+  }
+
+  if (g2Turtle.invuln > 0) g2Turtle.invuln--;
+  drawDeepGreenTurtle(
+    g2Ctx,
+    g2Turtle.x,
+    g2Turtle.y,
+    g2Frame,
+    g2Turtle.invuln > 0 && Math.floor(g2Frame / 5) % 2 === 0
+  );
+
+  activeAnimId = requestAnimationFrame(g2Loop);
+}
+
+// ============================================================
+// 第 3 關：居家減塑分類快答（50 題不重複）
+// ============================================================
+let g3Round = 0, g3Score = 0, g3Current = null, g3Locked = false, g3Pct = 100;
+function initG3() {
+  g3Round = 0; g3Score = 0;
+  document.getElementById("g3-score").textContent = 0;
+  updateDeckUI(3);
+  nextG3();
+}
+function nextG3() {
+  if (g3Round >= 10) {
+    stopAll();
+    const isNew = saveGameScore(3, g3Score);
+    showResult("🏠", "減塑快答完成！", `你本局獲得 ${g3Score} 分！日常做好分類，海廢自然變少！`, g3Score, isNew);
+    return;
+  }
+  g3Round++;
+  g3Locked = false;
+  g3Current = drawUniqueItem(3);
+  document.getElementById("g3-qnum").textContent = g3Round;
+  document.getElementById("g3-emoji").textContent = g3Current.e;
+  document.getElementById("g3-title").textContent = g3Current.n;
+  document.getElementById("g3-exp").classList.add("hidden");
+  g3Pct = 100;
+  document.getElementById("g3-timebar").style.width = "100%";
+
+  activeIntervals.forEach(id => clearInterval(id));
+  activeIntervals = [];
+  const tid = setInterval(() => {
+    g3Pct -= 1.25;
+    document.getElementById("g3-timebar").style.width = Math.max(0, g3Pct) + "%";
+    if (g3Pct <= 0) {
+      clearInterval(tid);
+      g3Answer("timeout");
+    }
+  }, 100);
+  activeIntervals.push(tid);
+}
+function g3Answer(ans) {
+  if (g3Locked) return;
+  g3Locked = true;
+  activeIntervals.forEach(id => clearInterval(id));
+  activeIntervals = [];
+  const exp = document.getElementById("g3-exp");
+  exp.classList.remove("hidden");
+  if (ans === g3Current.a) {
+    g3Score += 15;
+    playSound("ok");
+    exp.innerHTML = `<strong>✅ 答對了 (+15 分)</strong><br>${g3Current.w}`;
+  } else {
+    playSound("err");
+    exp.innerHTML = `<strong>${ans === "timeout" ? "⏱️ 時間到" : "❌ 答錯囉"}</strong><br>${g3Current.w}`;
+  }
+  document.getElementById("g3-score").textContent = g3Score;
+  setTimeout(() => { if (currentMode === 3) nextG3(); }, 1650);
+}
+
+// ============================================================
+// 第 4 關：雙人比賽・撿垃圾（60 秒）
+// ============================================================
+let g4Canvas, g4Ctx, g4Time = 60;
+let g4P1 = { x: 120, y: 180, s: 0, slow: 0 };
+let g4P2 = { x: 480, y: 180, s: 0, slow: 0 };
+let g4Trash = [], g4Keys = {}, g4Touch = { p1:{}, p2:{} };
+function g4TouchSet(p, d, state) { g4Touch[p][d] = state; }
+
+function initG4() {
+  g4Canvas = document.getElementById("g4-canvas");
+  g4Ctx = g4Canvas.getContext("2d");
+  resizeCanvas(g4Canvas);
+  g4Time = 60;
+  g4P1 = { x: g4Canvas.width * 0.25, y: g4Canvas.height / 2, s: 0, slow: 0 };
+  g4P2 = { x: g4Canvas.width * 0.75, y: g4Canvas.height / 2, s: 0, slow: 0 };
+  g4Trash = [];
+  for (let i = 0; i < 8; i++) spawnG4();
+  document.getElementById("g4-p1").textContent = 0;
+  document.getElementById("g4-p2").textContent = 0;
+  document.getElementById("g4-timer").textContent = 60;
+  g4Active = true;
+
+  const tid = setInterval(() => {
+    if (!g4Active) return;
+    g4Time--;
+    document.getElementById("g4-timer").textContent = g4Time;
+    if (g4Time <= 0) {
+      stopAll();
+      const maxS = Math.max(g4P1.s, g4P2.s);
+      const isNew = saveGameScore(4, maxS);
+      let msg = "🤝 雙方平手，都是淨灘高手！";
+      if (g4P1.s > g4P2.s) msg = "🎉 藍方 P1 獲勝！";
+      if (g4P2.s > g4P1.s) msg = "🎉 紅方 P2 獲勝！";
+      showResult("⚔️", msg, `P1：${g4P1.s} 分 vs P2：${g4P2.s} 分`, maxS, isNew);
+    }
+  }, 1000);
+  activeIntervals.push(tid);
+  g4Loop();
+}
+
+function spawnG4() {
+  const pool = [
+    { e:"🧴", pts:10, slow:0 },
+    { e:"🥫", pts:15, slow:0 },
+    { e:"📦", pts:10, slow:0 },
+    { e:"🕸️", pts:40, slow:55 },
+    { e:"🟡", pts:50, slow:0 }
+  ];
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  g4Trash.push({
+    e: pick.e, pts: pick.pts, slow: pick.slow,
+    x: 40 + Math.random() * (g4Canvas.width - 80),
+    y: 78 + Math.random() * (g4Canvas.height - 110)
+  });
+}
+
+function g4Loop() {
+  if (!g4Active) return;
+  g4Ctx.clearRect(0, 0, g4Canvas.width, g4Canvas.height);
+
+  const s1 = g4P1.slow > 0 ? 2.6 : 4.8; if (g4P1.slow > 0) g4P1.slow--;
+  if (g4Keys["w"] || g4Keys["W"] || g4Touch.p1.u) g4P1.y -= s1;
+  if (g4Keys["s"] || g4Keys["S"] || g4Touch.p1.d) g4P1.y += s1;
+  if (g4Keys["a"] || g4Keys["A"] || g4Touch.p1.l) g4P1.x -= s1;
+  if (g4Keys["d"] || g4Keys["D"] || g4Touch.p1.r) g4P1.x += s1;
+
+  const s2 = g4P2.slow > 0 ? 2.6 : 4.8; if (g4P2.slow > 0) g4P2.slow--;
+  if (g4Keys["ArrowUp"] || g4Touch.p2.u) g4P2.y -= s2;
+  if (g4Keys["ArrowDown"] || g4Touch.p2.d) g4P2.y += s2;
+  if (g4Keys["ArrowLeft"] || g4Touch.p2.l) g4P2.x -= s2;
+  if (g4Keys["ArrowRight"] || g4Touch.p2.r) g4P2.x += s2;
+
+  [g4P1, g4P2].forEach(p => {
+    p.x = Math.max(24, Math.min(g4Canvas.width - 24, p.x));
+    p.y = Math.max(24, Math.min(g4Canvas.height - 24, p.y));
+  });
+
+  // 沙灘與淺海
+  g4Ctx.fillStyle = "#fde68a";
+  g4Ctx.fillRect(0, 0, g4Canvas.width, g4Canvas.height);
+  g4Ctx.fillStyle = "#38bdf8";
+  g4Ctx.fillRect(0, 0, g4Canvas.width, 64);
+  g4Ctx.fillStyle = "#bae6fd";
+  g4Ctx.fillRect(0, 58, g4Canvas.width, 12);
+
+  g4Ctx.textAlign = "center";
+  g4Ctx.textBaseline = "middle";
+  for (let i = g4Trash.length - 1; i >= 0; i--) {
+    const tr = g4Trash[i];
+    g4Ctx.font = "30px sans-serif";
+    g4Ctx.fillText(tr.e, tr.x, tr.y);
+    if (Math.hypot(g4P1.x - tr.x, g4P1.y - tr.y) < 32) {
+      g4P1.s += tr.pts; if (tr.slow) g4P1.slow = tr.slow;
+      document.getElementById("g4-p1").textContent = g4P1.s;
+      playSound("ok"); g4Trash.splice(i, 1); spawnG4(); continue;
+    }
+    if (Math.hypot(g4P2.x - tr.x, g4P2.y - tr.y) < 32) {
+      g4P2.s += tr.pts; if (tr.slow) g4P2.slow = tr.slow;
+      document.getElementById("g4-p2").textContent = g4P2.s;
+      playSound("ok"); g4Trash.splice(i, 1); spawnG4();
+    }
+  }
+
+  g4Ctx.fillStyle = "#2563eb";
+  g4Ctx.beginPath(); g4Ctx.arc(g4P1.x, g4P1.y, 19, 0, Math.PI * 2); g4Ctx.fill();
+  g4Ctx.fillStyle = "#fff"; g4Ctx.font = "bold 13px sans-serif"; g4Ctx.fillText("P1", g4P1.x, g4P1.y + 1);
+
+  g4Ctx.fillStyle = "#e11d48";
+  g4Ctx.beginPath(); g4Ctx.arc(g4P2.x, g4P2.y, 19, 0, Math.PI * 2); g4Ctx.fill();
+  g4Ctx.fillStyle = "#fff"; g4Ctx.font = "bold 13px sans-serif"; g4Ctx.fillText("P2", g4P2.x, g4P2.y + 1);
+
+  activeAnimId = requestAnimationFrame(g4Loop);
+}
+
+// ============================================================
+// 第 5 關：海廢知識王純選擇題（50 題不重複＋選項隨機洗牌）
+// ============================================================
+let g5Round = 0, g5Correct = 0, g5Current = null, g5Answered = false;
+function initG5() {
+  g5Round = 0; g5Correct = 0;
+  document.getElementById("g5-correct").textContent = 0;
+  updateDeckUI(5);
+  nextG5();
+}
+function nextG5() {
+  if (g5Round >= 10) {
+    const score = g5Correct * 10;
+    const isNew = saveGameScore(5, score);
+    let badge = "淨灘實習生";
+    if (g5Correct >= 9) badge = "👑 海廢知識王";
+    else if (g5Correct >= 7) badge = "🛡️ 海洋守護者";
+    else if (g5Correct >= 5) badge = "🌱 環保小尖兵";
+    showResult("🎓", `獲得稱號：${badge}`, `你本局答對 ${g5Correct} / 10 題！`, score, isNew);
+    return;
+  }
+  g5Round++;
+  g5Answered = false;
+  g5Current = drawUniqueItem(5);
+  document.getElementById("g5-qnum").textContent = g5Round;
+  document.getElementById("g5-q").textContent = g5Current.q;
+  document.getElementById("g5-exp-box").classList.add("hidden");
+  document.getElementById("g5-next-btn").classList.add("hidden");
+
+  // 選項洗牌
+  const mapped = g5Current.o.map((txt, idx) => ({ txt, ok: idx === g5Current.a }));
+  const shuffledOpts = shuffle(mapped);
+  const wrap = document.getElementById("g5-opts");
+  wrap.innerHTML = "";
+  const labels = ["A","B","C","D"];
+  shuffledOpts.forEach((op, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-choice";
+    btn.textContent = `${labels[idx]}. ${op.txt}`;
+    btn.dataset.ok = op.ok ? "1" : "0";
+    btn.onclick = () => g5Select(btn, labels);
+    wrap.appendChild(btn);
+  });
+}
+function g5Select(clicked, labels) {
+  if (g5Answered) return;
+  g5Answered = true;
+  const all = Array.from(document.getElementById("g5-opts").children);
+  const isOk = clicked.dataset.ok === "1";
+  let rightLabel = "A";
+  all.forEach((b, i) => {
+    if (b.dataset.ok === "1") { b.classList.add("correct"); rightLabel = labels[i]; }
+  });
+  if (isOk) {
+    g5Correct++;
+    playSound("ok");
+    document.getElementById("g5-res-title").textContent = "✅ 回答正確！";
+    document.getElementById("g5-res-title").style.color = "#047857";
+  } else {
+    clicked.classList.add("wrong");
+    playSound("err");
+    document.getElementById("g5-res-title").textContent = `❌ 正確答案是：${rightLabel}`;
+    document.getElementById("g5-res-title").style.color = "#be123c";
+  }
+  document.getElementById("g5-correct").textContent = g5Correct;
+  document.getElementById("g5-exp-text").textContent = g5Current.w;
+  document.getElementById("g5-exp-box").classList.remove("hidden");
+  document.getElementById("g5-next-btn").classList.remove("hidden");
+}
+function g5Next() { playSound("click"); nextG5(); }
+
+// 鍵盤與視窗縮放事件
+window.addEventListener("keydown", (e) => {
+  g2Keys[e.key] = true;
+  g4Keys[e.key] = true;
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key) && (g2Active || g4Active)) {
+    e.preventDefault();
+  }
+});
+window.addEventListener("keyup", (e) => {
+  g2Keys[e.key] = false;
+  g4Keys[e.key] = false;
+});
+window.addEventListener("resize", () => {
+  if (g2Active && g2Canvas) resizeCanvas(g2Canvas);
+  if (g4Active && g4Canvas) resizeCanvas(g4Canvas);
+});
+
+window.onload = function() {
+  playerId = getPlayerId();
+  loadGameState();
+};
+</script>
+</body>
+</html>
